@@ -1,0 +1,46 @@
+import {createRequire} from 'node:module';
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const require=createRequire(new URL('../../work/qa/package.json',import.meta.url));
+const {initializeTestEnvironment,assertFails,assertSucceeds}=require('@firebase/rules-unit-testing');
+const {ref,set,get,update,serverTimestamp}=require('firebase/database');
+const env=await initializeTestEnvironment({projectId:'demo-braces-talk',database:{host:'127.0.0.1',port:9000,rules:await readFile(new URL('./database.rules.json',import.meta.url),'utf8')}});
+let passed=0;
+async function test(name,fn){await fn();passed++;console.log('PASS '+name);}
+const admin=env.authenticatedContext('presenter').database(),alice=env.authenticatedContext('alice').database(),bob=env.authenticatedContext('bob').database(),guest=env.unauthenticatedContext().database();
+const room='rooms/braces',path=(epoch,poll,uid)=>`${room}/rounds/${epoch}/${poll}/${uid}`;
+const vote=(option=0,name='Alice')=>({name,option,at:serverTimestamp()});
+try{
+ await env.clearDatabase();await env.withSecurityRulesDisabled(async c=>{await set(ref(c.database(),'admins/presenter'),true);});
+ await test('unauthenticated read denied',()=>assertFails(get(ref(guest,room))));
+ await test('voter cannot create admin membership',()=>assertFails(set(ref(alice,'admins/alice'),true)));
+ await test('voter cannot change state',()=>assertFails(set(ref(alice,room+'/state'),{poll:'p1',open:true,epoch:0})));
+ await test('admin can open poll',()=>assertSucceeds(set(ref(admin,room+'/state'),{poll:'p1',open:true,epoch:0})));
+ await test('authenticated voter can read room',()=>assertSucceeds(get(ref(alice,room))));
+ await test('own vote accepted',()=>assertSucceeds(set(ref(alice,path(0,'p1','alice')),vote())));
+ await test('cannot write another identity',()=>assertFails(set(ref(bob,path(0,'p1','alice')),vote())));
+ await test('same identity changes vote without extra count',async()=>{await assertSucceeds(set(ref(alice,path(0,'p1','alice')),vote(1)));const s=await get(ref(admin,room+'/rounds/0/p1'));assert.equal(s.size,1);assert.equal(s.child('alice/option').val(),1);});
+ await test('inactive question denied',()=>assertFails(set(ref(alice,path(0,'p2','alice')),vote())));
+ await test('out of range choice denied',()=>assertFails(set(ref(alice,path(0,'p1','alice')),vote(2))));
+ await test('fractional choice denied',()=>assertFails(set(ref(alice,path(0,'p1','alice')),vote(.5))));
+ await test('oversized nickname denied',()=>assertFails(set(ref(alice,path(0,'p1','alice')),vote(0,'x'.repeat(21)))));
+ await test('empty nickname denied',()=>assertFails(set(ref(alice,path(0,'p1','alice')),vote(0,''))));
+ await test('extra fields denied',()=>assertFails(set(ref(alice,path(0,'p1','alice')),{...vote(),admin:true})));
+ await test('old timestamp denied',()=>assertFails(set(ref(alice,path(0,'p1','alice')),{...vote(),at:0})));
+ await test('voter cannot delete own vote',()=>assertFails(set(ref(alice,path(0,'p1','alice')),null)));
+ await test('voter cannot delete room',()=>assertFails(set(ref(alice,room),null)));
+ await test('voter cannot reset all votes',()=>assertFails(set(ref(alice,room+'/rounds'),null)));
+ await test('admin cannot be provisioned by admin client',()=>assertFails(set(ref(admin,'admins/bob'),true)));
+ await test('admin can close poll',()=>assertSucceeds(update(ref(admin,room+'/state'),{open:false})));
+ await test('closed poll rejects edits',()=>assertFails(set(ref(alice,path(0,'p1','alice')),vote())));
+ await test('admin switches question',()=>assertSucceeds(set(ref(admin,room+'/state'),{poll:'p2',open:true,epoch:0})));
+ await test('second question supports fourth option',()=>assertSucceeds(set(ref(bob,path(0,'p2','bob')),vote(3,'Bob'))));
+ await test('second question rejects fifth option',()=>assertFails(set(ref(bob,path(0,'p2','bob')),vote(4,'Bob'))));
+ await test('unknown question denied',()=>assertFails(set(ref(bob,path(0,'p3','bob')),vote())));
+ await test('admin reset removes old round atomically',async()=>{await assertSucceeds(update(ref(admin,room),{state:{poll:'p1',open:true,epoch:1},rounds:null}));assert.equal((await get(ref(admin,room+'/rounds'))).exists(),false);});
+ await test('stale writes after reset denied',()=>assertFails(set(ref(alice,path(0,'p1','alice')),vote())));
+ await test('same identity can vote in new round',()=>assertSucceeds(set(ref(alice,path(1,'p1','alice')),vote())));
+ await test('unknown root paths denied',()=>assertFails(set(ref(alice,'state'),{poll:'p1'})));
+ await test('invalid state schema denied',()=>assertFails(set(ref(admin,room+'/state'),{poll:'p7',open:true,epoch:1})));
+ console.log(`RESULT ${passed} security tests passed`);
+}finally{await env.cleanup();}

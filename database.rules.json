@@ -1,0 +1,35 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": false } },
+    "rooms": {
+      "braces": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        "state": {
+          ".validate": "newData.hasChildren(['poll', 'open', 'epoch'])",
+          "poll": { ".validate": "newData.val() === 'none' || newData.val() === 'p1' || newData.val() === 'p2'" },
+          "open": { ".validate": "newData.isBoolean() && (newData.val() === false || newData.parent().child('poll').val() !== 'none')" },
+          "epoch": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0" },
+          "$other": { ".validate": false }
+        },
+        "rounds": {
+          "$epoch": {
+            "$poll": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && newData.exists() && root.child('rooms/braces/state/open').val() === true && root.child('rooms/braces/state/poll').val() === $poll && root.child('rooms/braces/state/epoch').val() + '' === $epoch",
+                ".validate": "($poll === 'p1' || $poll === 'p2') && newData.hasChildren(['name', 'option', 'at'])",
+                "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+                "option": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && (($poll === 'p1' && newData.val() < 2) || ($poll === 'p2' && newData.val() < 4))" },
+                "at": { ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000" },
+                "$other": { ".validate": false }
+              }
+            }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
