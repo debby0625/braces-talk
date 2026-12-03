@@ -16,7 +16,7 @@ PASS: Chrome browser end-to-end test against local Firebase Auth and Database em
 
 PASS: phone layout visually checked at 390×844. Nicknames rendered as text (HTML injection test), 67/33 percentage split, changes/removals and empty-state rendering verified in DOM tests.
 
-LIMIT: production Firebase is not created or connected. Production authentication providers, domain allowlist, rules publication, administrator provisioning, quota behavior and actual cross-device Internet voting remain unverified. The production site clearly shows unavailable voting instead of fabricating success. No Qantas database requests were made.
+UPDATE 2026-12-03: independent production Firebase braces-talk was created in the user-approved Singapore region. Anonymous and Email/Password authentication are enabled; the same tested rules were published through the Console. Poll 1 was initialized open. Website configuration deployment and Internet voting verification are in progress. Administrator provisioning remains pending until the user creates their own password. No Qantas database requests were made.
 
 ## Language and timing
 

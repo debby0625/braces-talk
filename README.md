@@ -12,7 +12,7 @@ Serve this directory with a static HTTP server, or deploy the repository root wi
 
 ## Firebase
 
-`config.js` intentionally ships with `firebase: null` until a separate project is created. Never reuse qantas-talk. Set the public Firebase web config including databaseURL, enable Anonymous and Email/Password authentication, publish `database.rules.json`, and provision `/admins/<presenter UID>: true` through the Firebase Console. Keep the admin password private. See setup.html for detailed Chinese instructions.
+`config.js` now connects to the independent braces-talk Firebase project in Singapore (asia-southeast1). Anonymous and Email/Password providers are enabled, and the tested rules are published. Initial Poll 1 is open; administrator account creation and provisioning remain pending. Never reuse qantas-talk. Set the public Firebase web config including databaseURL, enable Anonymous and Email/Password authentication, publish `database.rules.json`, and provision `/admins/<presenter UID>: true` through the Firebase Console. Keep the admin password private. See setup.html for detailed Chinese instructions.
 
 Rules deny access by default, require authentication to read the room, and allow voters to write only their own UID at the currently open question and epoch. Records validate names, option ranges, timestamp and exact fields. Admin membership is never client-writable. Admins may switch polls and remove test votes. Reset increments epoch and deletes prior rounds atomically. Changes are subject to server rules; UI visibility is not authorization.
 
