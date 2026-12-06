@@ -1,8 +1,120 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf8f1"><meta name="description" content="My Braces Journey: a five-minute English class presentation about small discoveries and patience."><title>My Braces Journey</title><link rel="stylesheet" href="style.css"><link rel="icon" href="favicon.svg" type="image/svg+xml"></head>
-<body class="presentation"><main id="stage" aria-label="Presentation"><div id="deck"></div></main><div id="progress" aria-hidden="true"></div>
-<nav id="toolbar" aria-label="Presentation controls"><button id="previous" aria-label="Previous step">Previous</button><span id="position" aria-live="polite"></span><button id="next" aria-label="Next step">Next</button><button id="reveal" class="aux">Reveal all</button><span class="spacer"></span><span id="status" role="status">Live voting is not configured</span><button id="fullscreen" class="aux">F · Fullscreen</button></nav>
-<aside id="notes" class="notes-panel" hidden aria-label="Speaker notes"></aside>
-<dialog id="overview-dialog"><div class="dialog-heading"><h2>My Braces Journey</h2><button data-close>Close</button></div><div class="overview-grid"></div></dialog>
-<dialog id="help"><div class="dialog-heading"><h2>Presentation controls</h2><button data-close>Close</button></div><p>Right / Down / Space: reveal, then next slide<br>Left / Up: previous step<br>F: fullscreen<br>Home / End: first / last slide · ?: help</p><p><a href="script.html" target="_blank" rel="noopener">English script & Traditional Chinese translation</a><br><a href="admin.html" target="_blank" rel="noopener">Open poll administration</a></p><p>The slides work without Firebase. If voting is unavailable, ask for a show of hands.</p></dialog>
-<script src="config.js"></script><script src="content.js"></script><script src="art.js"></script><script src="qrcode.js"></script><script src="poll-ui.js"></script><script src="deck.js"></script><script src="live.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f1">
+  <meta
+    name="description"
+    content="My Braces Journey: a five-minute English class presentation about small discoveries and patience."
+  >
+
+  <title>My Braces Journey</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+
+<body class="presentation">
+  <main id="stage" aria-label="Presentation">
+    <div id="deck"></div>
+  </main>
+
+  <div id="progress" aria-hidden="true"></div>
+
+  <nav id="toolbar" aria-label="Presentation controls">
+    <button id="previous" aria-label="Previous step">
+      Previous
+    </button>
+
+    <span id="position" aria-live="polite"></span>
+
+    <button id="next" aria-label="Next step">
+      Next
+    </button>
+
+    <button id="reveal" class="aux">
+      Reveal all
+    </button>
+
+    <span class="spacer"></span>
+
+    <span id="status" role="status">
+      Live voting is not configured
+    </span>
+
+    <button id="timer" title="Start or pause rehearsal timer">
+      Start · 0:00 / 4:55
+    </button>
+
+    <button id="overview">
+      G · Overview
+    </button>
+
+    <button id="fullscreen" class="aux">
+      F · Fullscreen
+    </button>
+
+    <button id="notes-toggle">
+      N · Notes
+    </button>
+
+    <button id="help-toggle" aria-label="Keyboard help">
+      ?
+    </button>
+  </nav>
+
+  <aside
+    id="notes"
+    class="notes-panel"
+    hidden
+    aria-label="Speaker notes"
+  ></aside>
+
+  <dialog id="overview-dialog">
+    <div class="dialog-heading">
+      <h2>My Braces Journey</h2>
+      <button data-close>Close</button>
+    </div>
+
+    <div class="overview-grid"></div>
+  </dialog>
+
+  <dialog id="help">
+    <div class="dialog-heading">
+      <h2>Presentation controls</h2>
+      <button data-close>Close</button>
+    </div>
+
+    <p>
+      Right / Down / Space: reveal, then next slide<br>
+      Left / Up: previous step<br>
+      F: fullscreen · G: overview · N: English notes<br>
+      Home / End: first / last slide · ?: help
+    </p>
+
+    <p>
+      <a href="script.html" target="_blank" rel="noopener">
+        English script &amp; Traditional Chinese translation
+      </a>
+      <br>
+      <a href="admin.html" target="_blank" rel="noopener">
+        Open poll administration
+      </a>
+    </p>
+
+    <p>
+      The slides work without Firebase.
+      If voting is unavailable, ask for a show of hands.
+    </p>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="content.js"></script>
+  <script src="art.js"></script>
+  <script src="qrcode.js"></script>
+  <script src="poll-ui.js"></script>
+  <script src="deck.js"></script>
+  <script src="live.js"></script>
+</body>
+</html>
